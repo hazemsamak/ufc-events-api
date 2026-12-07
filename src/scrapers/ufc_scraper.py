@@ -214,6 +214,15 @@ def get_upcoming_ufc_schedule() -> List[Dict[str, Any]]:
             except Exception:
                 pass
 
+    # Ensure upcoming events are always sorted chronologically (ascending - nearest fight first)
+    def _parse_date_key(item: Dict[str, Any]) -> Any:
+        try:
+            return pd.to_datetime(item.get('event_date', ''))
+        except Exception:
+            return pd.Timestamp.max
+
+    upcoming_events.sort(key=_parse_date_key)
+
     return upcoming_events
 
 def get_upcoming_events_from_wikipedia() -> List[Dict[str, Any]]:
@@ -307,7 +316,7 @@ def get_upcoming_events_from_wikipedia() -> List[Dict[str, Any]]:
                 except Exception:
                     pass
 
-        for item in raw_events:
+        for item in events_chrono:
             raw_event_name = item['raw_name']
             raw_date = item['raw_date']
             full_loc = item['location']
@@ -474,7 +483,7 @@ def get_event_mapping_from_wikipedia() -> Dict[str, str]:
                     except Exception:
                         pass
 
-            for item in raw_events:
+            for item in events_chrono:
                 ename = item['event_name']
                 num = item['number']
                 date_text = item['date_text']
